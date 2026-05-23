@@ -1,3 +1,6 @@
+import time
+import uuid
+
 from django.conf import settings
 
 
@@ -18,6 +21,19 @@ def _ensure_configured():
         )
 
 
+def _mock_create() -> dict:
+    suffix = uuid.uuid4().hex[:10]
+    epoch = int(time.time())
+    return {
+        "ad_id": f"mock_ad_{epoch}_{suffix}",
+        "campaign_id": f"mock_campaign_{epoch}_{suffix}",
+        "adset_id": f"mock_adset_{epoch}_{suffix}",
+        "creative_id": f"mock_creative_{epoch}_{suffix}",
+        "ad_account_id": settings.META_AD_ACCOUNT_ID or "act_000000000",
+        "mocked": True,
+    }
+
+
 def create_ad(
     *,
     image_path: str,
@@ -28,6 +44,9 @@ def create_ad(
     plan: dict,
     status: str = "ACTIVE",
 ) -> dict:
+    if settings.MOCK_MODE:
+        return _mock_create()
+
     _ensure_configured()
 
     from facebook_business.adobjects.adaccount import AdAccount

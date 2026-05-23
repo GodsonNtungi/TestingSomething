@@ -46,6 +46,9 @@ export default function App() {
         Meta settings and posts it live.
         {health && (
           <>
+            {health.mock_mode && (
+              <span className="status-pill pill-warn">Mock mode</span>
+            )}
             <span
               className={`status-pill ${
                 health.openai_ready ? "pill-on" : "pill-off"
@@ -64,10 +67,18 @@ export default function App() {
         )}
       </p>
 
-      <div className="alert alert-warn">
-        Heads up: ads are created with status <strong>ACTIVE</strong> and
-        will start spending immediately.
-      </div>
+      {health?.mock_mode ? (
+        <div className="alert alert-warn">
+          <strong>Mock mode is on.</strong> No real ads are posted and no
+          OpenAI calls are made. Set <code>MOCK_MODE=False</code> and add
+          the API keys to go live.
+        </div>
+      ) : (
+        <div className="alert alert-warn">
+          Heads up: ads are created with status <strong>ACTIVE</strong> and
+          will start spending immediately.
+        </div>
+      )}
 
       {error && <div className="alert alert-error">{error}</div>}
 
@@ -128,22 +139,25 @@ export default function App() {
       </form>
 
       {response?.result && (
-        <>
-          <div className="alert alert-success" style={{ marginTop: 24 }}>
-            Ad created. ID: {response.result.ad_id}
-            {" — "}
-            <a
-              href={`https://adsmanager.facebook.com/adsmanager/manage/ads?act=${response.result.ad_account_id.replace(
-                "act_",
-                ""
-              )}&selected_ad_ids=${response.result.ad_id}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              open in Ads Manager
-            </a>
-          </div>
-        </>
+        <div className="alert alert-success" style={{ marginTop: 24 }}>
+          {response.result.mocked ? "Mock ad created" : "Ad created"}. ID:{" "}
+          {response.result.ad_id}
+          {!response.result.mocked && response.result.ad_account_id && (
+            <>
+              {" — "}
+              <a
+                href={`https://adsmanager.facebook.com/adsmanager/manage/ads?act=${response.result.ad_account_id.replace(
+                  "act_",
+                  ""
+                )}&selected_ad_ids=${response.result.ad_id}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                open in Ads Manager
+              </a>
+            </>
+          )}
+        </div>
       )}
 
       {response?.plan && (

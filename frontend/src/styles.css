@@ -71,3 +71,10 @@ pre {
 }
 .pill-on { background: #def7ec; color: #03543f; }
 .pill-off { background: #fde8e8; color: #9b1c1c; }
+.pill-warn { background: #fff5d8; color: #6b5a16; }
+code {
+  background: #f0f1f4;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 13px;
+}

@@ -16,6 +16,7 @@ class HealthView(APIView):
         return Response(
             {
                 "ok": True,
+                "mock_mode": settings.MOCK_MODE,
                 "openai_ready": bool(settings.OPENAI_API_KEY),
                 "meta_ready": all(
                     [
